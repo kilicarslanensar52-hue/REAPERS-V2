@@ -1,5 +1,8 @@
-module.exports = async (interaction, userId) => {
+const { EmbedBuilder } = require("discord.js");
 
+module.exports = async (interaction) => {
+
+    // Yetkili rolü
     if (!interaction.member.roles.cache.has("1480244541570154656")) {
         return interaction.reply({
             content: "❌ Bunun için yetkin yok.",
@@ -7,23 +10,50 @@ module.exports = async (interaction, userId) => {
         });
     }
 
+    // Butondan kullanıcı ID'sini al
+    const userId = interaction.customId.split("_")[2];
+
     const uye = await interaction.guild.members.fetch(userId);
 
+    // Mesajı güncelle
     await interaction.update({
-        content: `❌ ${uye} kullanıcısının mazereti reddedildi.`,
-        embeds: interaction.message.embeds,
+        embeds: [
+            EmbedBuilder.from(interaction.message.embeds[0])
+                .setColor("Red")
+                .setFooter({
+                    text: `❌ ${interaction.user.tag} tarafından reddedildi`
+                })
+        ],
         components: []
     });
 
+    // Log kanalı
     const log = interaction.guild.channels.cache.get("1522560134302269440");
 
     if (log) {
-        log.send(
-            `❌ ${uye} kullanıcısının mazereti **${interaction.user.tag}** tarafından reddedildi.`
-        );
+        await log.send({
+            embeds: [
+                new EmbedBuilder()
+                    .setColor("Red")
+                    .setTitle("❌ Mazeret Reddedildi")
+                    .addFields(
+                        {
+                            name: "Kullanıcı",
+                            value: `${uye}`,
+                            inline: true
+                        },
+                        {
+                            name: "Yetkili",
+                            value: `${interaction.user}`,
+                            inline: true
+                        }
+                    )
+                    .setTimestamp()
+            ]
+        });
     }
 
     try {
         await uye.send("❌ REAPERS mazeretin reddedildi.");
-    } catch {}
+    } catch (err) {}
 };

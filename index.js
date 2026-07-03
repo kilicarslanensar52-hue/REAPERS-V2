@@ -66,53 +66,59 @@ client.on("interactionCreate", async (interaction) => {
     }
 
     // Butonlar
-    if (interaction.isButton()) {
+  // Butonlar
+if (interaction.isButton()) {
+
     if (interaction.customId === "basvuru") {
-    try {
-        const modal = require("./modals/basvuruModal");
-        await modal(interaction);
-    } catch (err) {
-        console.error(err);
-    }
-
-    return;
-
-
-if (interaction.customId === "mazaret") {
-    try {
-        const modal = require("./modals/mazaretModal");
-        await modal(interaction);
-    } catch (err) {
-        console.error(err);
-    }
-
-    return;
-
-    }
-    return;
-}
-
-        if (interaction.customId === "kabul") {
-            const kabul = require("./buttons/kabul");
-            return kabul(interaction);
+        try {
+            const modal = require("./modals/basvuruModal");
+            await modal(interaction);
+        } catch (err) {
+            console.error(err);
         }
-
-        if (interaction.customId === "red") {
-            const red = require("./buttons/red");
-            return red(interaction);
-        }
-if (interaction.customId === "claim") {
-    console.log("CLAIM BASILDI");
-    const claim = require("./buttons/claim");
-    return claim(interaction);
-}
-        if (interaction.customId === "kapat") {
-            const kapat = require("./buttons/kapat");
-            return kapat(interaction);
-        }
-
         return;
+    }
+
+    if (interaction.customId === "mazaret") {
+        try {
+            const modal = require("./modals/mazaretModal");
+            await modal(interaction);
+        } catch (err) {
+            console.error(err);
         }
+        return;
+    }
+
+    if (interaction.customId === "kabul") {
+        const kabul = require("./buttons/kabul");
+        return kabul(interaction);
+    }
+
+    if (interaction.customId === "red") {
+        const red = require("./buttons/red");
+        return red(interaction);
+    }
+
+    if (interaction.customId === "claim") {
+        const claim = require("./buttons/claim");
+        return claim(interaction);
+    }
+if (interaction.customId.startsWith("mazaret_kabul_")) {
+        const kabul = require("./buttons/mazaretKabul");
+        return kabul(interaction);
+    }
+
+    if (interaction.customId.startsWith("mazaret_red_")) {
+        const red = require("./buttons/mazaretRed");
+        return red(interaction);
+    }
+    if (interaction.customId === "kapat") {
+        const kapat = require("./buttons/kapat");
+        return kapat(interaction);
+    }
+
+    return;
+}
  
     // Modallar
     if (interaction.isModalSubmit()) {
