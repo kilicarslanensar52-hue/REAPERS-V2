@@ -17,7 +17,13 @@ module.exports = async (interaction) => {
 
     // Mazeretli rolü
     await uye.roles.add("1522046111454330880");
+const bitisText = interaction.message.embeds[0].fields.find(
+    x => x.name.includes("Bitiş")
+).value;
 
+const [gun, ay, yil] = bitisText.split(".");
+
+const bitis = new Date(`${yil}-${ay}-${gun}T23:59:59`).toISOString();
     // Mesajı güncelle
     await interaction.update({
         embeds: [

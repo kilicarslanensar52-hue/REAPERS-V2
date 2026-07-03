@@ -32,6 +32,61 @@ for (const file of commandFiles) {
 
 // Bot Hazır
 client.once("clientReady", () => {
+    setInterval(async () => {
+
+    const fs = require("fs");
+    const path = require("path");
+
+    const mazeretPath = path.join(__dirname, "./data/mazeret.json");
+
+    if (!fs.existsSync(mazeretPath)) return;
+
+    const mazeretler = JSON.parse(
+        fs.readFileSync(mazeretPath, "utf8")
+    );
+
+    for (const userId of Object.keys(mazeretler)) {
+
+        const data = mazeretler[userId];
+
+        const bugun = new Date();
+
+        const bitis = new Date(data.bitis);
+
+        if (bugun >= bitis) {
+
+            for (const guild of client.guilds.cache.values()) {
+
+                try {
+
+                    const uye = await guild.members.fetch(userId);
+
+                    if (uye.roles.cache.has(data.role)) {
+                        await uye.roles.remove(data.role);
+                    }
+
+                    const log = guild.channels.cache.get("1522560134302269440");
+
+                    if (log) {
+                        log.send(`⏰ ${uye} kullanıcısının mazereti sona erdi ve rolü kaldırıldı.`);
+                    }
+
+                } catch {}
+
+            }
+
+            delete mazeretler[userId];
+
+        }
+
+    }
+
+    fs.writeFileSync(
+        mazeretPath,
+        JSON.stringify(mazeretler, null, 2)
+    );
+
+}, 60000);
     console.clear();
     console.log("=================================");
     console.log("🟣 REAPERS MANAGEMENT BOT");
@@ -123,8 +178,49 @@ if (interaction.customId.startsWith("mazaret_kabul_")) {
     // Modallar
     if (interaction.isModalSubmit()) {
 // Mazeret Modalı
-if (interaction.customId === "mazaret_modal") {
+const fs = require("fs");
+const path = require("path");
 
+const mazeretPath = path.join(__dirname, "./data/mazeret.json");
+
+const mazeretler = JSON.parse(
+    fs.readFileSync(mazeretPath, "utf8")
+);
+
+if (mazeretler[interaction.user.id]) {
+    return interaction.reply({
+        content: "❌ Zaten aktif bir mazeretin bulunuyor.",
+        ephemeral: true
+    });
+}
+if (interaction.customId === "mazaret_modal") {
+function tarihDonustur(tarih) {
+
+    const regex = /^(\d{2})\.(\d{2})\.(\d{4})$/;
+
+    if (!regex.test(tarih)) return null;
+
+    const [, gun, ay, yil] = tarih.match(regex);
+
+    return new Date(`${yil}-${ay}-${gun}T23:59:59`);
+}
+
+const baslangicTarih = tarihDonustur(baslangic);
+const bitisTarih = tarihDonustur(bitis);
+
+if (!baslangicTarih || !bitisTarih) {
+    return interaction.reply({
+        content: "❌ Tarih formatı **GG.AA.YYYY** olmalıdır.\n\nÖrnek: **05.07.2026**",
+        ephemeral: true
+    });
+}
+
+if (bitisTarih < baslangicTarih) {
+    return interaction.reply({
+        content: "❌ Bitiş tarihi başlangıç tarihinden önce olamaz.",
+        ephemeral: true
+    });
+}
     const {
         EmbedBuilder,
         ActionRowBuilder,
