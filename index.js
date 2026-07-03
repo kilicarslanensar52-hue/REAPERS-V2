@@ -61,13 +61,27 @@ client.on("interactionCreate", async (interaction) => {
 
     // Butonlar
     if (interaction.isButton()) {
-
-       if (interaction.customId === "basvuru") {
+    if (interaction.customId === "basvuru") {
     try {
         const modal = require("./modals/basvuruModal");
         await modal(interaction);
     } catch (err) {
         console.error(err);
+    }
+
+    return;
+
+
+if (interaction.customId === "mazaret") {
+    try {
+        const modal = require("./modals/mazaretModal");
+        await modal(interaction);
+    } catch (err) {
+        console.error(err);
+    }
+
+    return;
+
     }
     return;
 }
@@ -92,11 +106,73 @@ if (interaction.customId === "claim") {
         }
 
         return;
-    }
-
+        }
+ 
     // Modallar
     if (interaction.isModalSubmit()) {
+// Mazeret Modalı
+if (interaction.customId === "mazaret_modal") {
 
+    const {
+        EmbedBuilder,
+        ActionRowBuilder,
+        ButtonBuilder,
+        ButtonStyle
+    } = require("discord.js");
+
+    const kanal = interaction.guild.channels.cache.get("1522561323597168670");
+
+    const embed = new EmbedBuilder()
+        .setColor("#6B3FA0")
+        .setTitle("📅 Yeni Mazeret Başvurusu")
+        .addFields(
+            {
+                name: "👤 Kullanıcı",
+                value: `${interaction.user}`,
+                inline: false
+            },
+            {
+                name: "🕒 Başlangıç",
+                value: interaction.fields.getTextInputValue("baslangic"),
+                inline: true
+            },
+            {
+                name: "🕒 Bitiş",
+                value: interaction.fields.getTextInputValue("bitis"),
+                inline: true
+            },
+            {
+                name: "📝 Sebep",
+                value: interaction.fields.getTextInputValue("sebep"),
+                inline: false
+            }
+        )
+        .setTimestamp();
+
+    const row = new ActionRowBuilder().addComponents(
+        new ButtonBuilder()
+            .setCustomId(`mazaret_kabul_${interaction.user.id}`)
+            .setLabel("Kabul")
+            .setEmoji("✅")
+            .setStyle(ButtonStyle.Success),
+
+        new ButtonBuilder()
+            .setCustomId(`mazaret_red_${interaction.user.id}`)
+            .setLabel("Red")
+            .setEmoji("❌")
+            .setStyle(ButtonStyle.Danger)
+    );
+
+    await kanal.send({
+        embeds: [embed],
+        components: [row]
+    });
+
+    return interaction.reply({
+        content: "✅ Mazeretin yetkililere gönderildi.",
+        ephemeral: true
+    });
+}
         // Başvuru Modalı
         if (interaction.customId === "basvuru_modal") {
 
