@@ -43,6 +43,12 @@ client.once("clientReady", () => {
 // Etkileşimler
 client.on("interactionCreate", async (interaction) => {
 
+    console.log(
+        "Interaction:",
+        interaction.type,
+        interaction.customId || interaction.commandName
+    );
+
     // Slash Komutları
     if (interaction.isChatInputCommand()) {
 
