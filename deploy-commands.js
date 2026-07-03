@@ -13,8 +13,15 @@ const commandFiles = fs
 
 for (const file of commandFiles) {
     const command = require(`./commands/${file}`);
+
+    if (!command.data) {
+        console.log(`❌ Hatalı komut dosyası: ${file}`);
+        continue;
+    }
+
     commands.push(command.data.toJSON());
 }
+
 
 const rest = new REST({ version: "10" }).setToken(process.env.TOKEN);
 

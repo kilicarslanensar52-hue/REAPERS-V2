@@ -143,7 +143,20 @@ if (interaction.isButton()) {
         }
         return;
     }
+if (interaction.customId.startsWith("strikeHistory_")) {
 
+    const history = require("./buttons/strikeHistory");
+
+    return history(interaction);
+
+}
+if (interaction.customId.startsWith("strikeInfo_")) {
+
+    const info = require("./buttons/strikeInfo");
+
+    return info(interaction);
+
+}
     if (interaction.customId === "kabul") {
         const kabul = require("./buttons/kabul");
         return kabul(interaction);
@@ -158,6 +171,13 @@ if (interaction.isButton()) {
         const claim = require("./buttons/claim");
         return claim(interaction);
     }
+    if (interaction.customId.startsWith("undoStrike_")) {
+
+    const undoStrike = require("./buttons/undoStrike");
+
+    return undoStrike(interaction);
+
+}
 if (interaction.customId.startsWith("mazaret_kabul_")) {
         const kabul = require("./buttons/mazaretKabul");
         return kabul(interaction);
