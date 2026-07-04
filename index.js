@@ -214,6 +214,9 @@ if (mazeretler[interaction.user.id]) {
     });
 }
 if (interaction.customId === "mazaret_modal") {
+    const baslangic = interaction.fields.getTextInputValue("baslangic");
+const bitis = interaction.fields.getTextInputValue("bitis");
+const sebep = interaction.fields.getTextInputValue("sebep");
 function tarihDonustur(tarih) {
 
     const regex = /^(\d{2})\.(\d{2})\.(\d{4})$/;
